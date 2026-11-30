@@ -20,6 +20,17 @@
     "OnTheGround": "Am Boden",
     "DropHint": "Fallen lassen: kostet keine Aktion. Aufheben kostet im Kampf eine.",
     "PickUpHint": "Aufheben: kostet im Kampf eine Aktion.",
+    "ITEMFAV": {
+      "inHand": "In der Hand",
+      "stowed": "Verstaut",
+      "worn": "Angelegt",
+      "drop": "Klick: fallen lassen, kostet keine Aktion",
+      "pickUp": "Klick: aufheben, kostet im Kampf eine Aktion",
+      "equip": "Klick: ausrüsten, kostet im Kampf eine Aktion",
+      "unequip": "Klick: ablegen",
+      "use": "Klick: benutzen",
+      "details": "Klick: Gegenstand zeigen"
+    },
     "Bonus": "Bonus",
     "Passive": "Passiv",
     "SkillHint": "Klick: Probe · Umschalt+Klick: ohne Dialog",

@@ -11,7 +11,8 @@
                     <img src="{{e.img}}" alt="" inert>
                     <span class="fo-equip-name" inert>{{e.name}}</span>
                     <span class="fo-equip-tags" inert>{{#each e.tags}}<span>{{this}}</span>{{/each}}</span>
-                    {{#if @root.folio.editable}}
+                    {{#if (and @root.folio.editable e.itemId)}}
+                    <span class="fo-equip-btns">
                     {{#if e.canDrop}}
                     <button type="button" class="fo-btn fo-equip-btn" data-action="foItemDrop" data-tooltip="FOLIO.DropHint"
                             aria-label="{{localize 'FOLIO.DropHint'}}"><i class="fa-solid fa-hand-point-down" inert></i></button>
@@ -19,6 +20,10 @@
                     <button type="button" class="fo-btn fo-equip-btn" data-action="foItemEquip" data-tooltip="FOLIO.PickUpHint"
                             aria-label="{{localize 'FOLIO.PickUpHint'}}"><i class="fa-solid fa-hand-back-fist" inert></i></button>
                     {{/if}}
+                    <button type="button" class="fo-btn fo-equip-btn fo-fav{{#if e.favorite}} on{{/if}}" data-action="foItemFavorite"
+                            data-tooltip="{{#if e.favorite}}ACTION.ACTIONS.RemoveFavorite{{else}}ACTION.ACTIONS.AddFavorite{{/if}}"
+                            aria-label="{{#if e.favorite}}{{localize 'ACTION.ACTIONS.RemoveFavorite'}}{{else}}{{localize 'ACTION.ACTIONS.AddFavorite'}}{{/if}}"><i class="{{#if e.favorite}}fa-solid{{else}}fa-regular{{/if}} fa-star" inert></i></button>
+                    </span>
                     {{/if}}
                 </li>
                 {{/each}}

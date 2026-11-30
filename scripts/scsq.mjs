@@ -43,7 +43,7 @@ Hooks.once("init", () => {
   registerSettings();
   registerDebug();
   registerUsage(MODULE_ID, {
-    features: ["sheetAction", "quickbarAction", "quickbarToggle", "skillRoll", "spellCast", "spellRepeat",
+    features: ["sheetAction", "quickbarAction", "itemFavorite", "quickbarToggle", "skillRoll", "spellCast", "spellRepeat",
       "combatBarFollow", "keybindingUsed"],
     settings: ["theme", "compactMode", "worldDefault"]
   });

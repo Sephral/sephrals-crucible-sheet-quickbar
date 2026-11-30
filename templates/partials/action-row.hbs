@@ -1,5 +1,5 @@
-<li class="fo-row fo-action fo-kind-{{row.kind}}{{#unless row.usable}} unusable{{/unless}}{{#if row.pinned}} is-pinned{{/if}}{{#if row.expanded}} expanded{{/if}}"
-    {{#if row.spell}}data-spell-index="{{row.index}}"{{else if row.skill}}data-pinned-skill data-skill="{{row.id}}"{{else}}data-action-id="{{row.id}}"{{/if}}
+<li class="fo-row fo-action fo-kind-{{row.kind}}{{#unless row.usable}} unusable{{/unless}}{{#if row.pinned}} is-pinned{{/if}}{{#if row.dropped}} is-dropped{{/if}}{{#if row.expanded}} expanded{{/if}}"
+    {{#if row.spell}}data-spell-index="{{row.index}}"{{else if row.skill}}data-pinned-skill data-skill="{{row.id}}"{{else if row.item}}data-item-id="{{row.id}}" data-fav-item{{#if row.useAction}} data-use-action="{{row.useAction}}"{{/if}}{{#if row.equipable}} data-equipped="{{row.equipped}}"{{/if}}{{else}}data-action-id="{{row.id}}"{{/if}}
     data-key="{{row.key}}" data-section="{{row.section}}" data-usable="{{row.usable}}" data-search="{{row.search}}"
     {{#if row.draggableFav}}data-fav-key="{{row.favKey}}"{{/if}}{{#if row.costData}} data-cost="{{row.costData}}"{{/if}}>
     <div class="fo-row-main">
@@ -12,6 +12,12 @@
         <a class="fo-icon usable" data-action="foSkill" data-tooltip="FOLIO.SkillHint" data-tooltip-direction="LEFT">
             <img src="{{row.img}}" alt="" inert><i class="fa-solid fa-dice-d20 fo-use-hint" inert></i>
             <i class="fa-solid fa-thumbtack fo-book-badge" inert></i>
+        </a>
+        {{else if row.item}}
+        <a class="fo-icon usable" data-action="foItemFav" data-crucible-tooltip="{{row.type}}" data-uuid="{{row.uuid}}"
+           data-tooltip-direction="LEFT" aria-label="{{row.modeHint}}">
+            <img src="{{row.img}}" alt="" inert><i class="{{row.modeIcon}} fo-use-hint" inert></i>
+            <i class="{{row.modeIcon}} fo-book-badge" inert></i>
         </a>
         {{else}}
         <a class="fo-icon usable draggable fo-action-drag" data-action="foUse" draggable="true" data-crucible-tooltip="action"
@@ -40,6 +46,11 @@
             {{/if}}
             {{#if @root.folio.editable}}
             <button type="button" class="fo-btn fo-fav on" data-action="foSpellRemove" data-tooltip="FOLIO.SPELLFAV.Remove">
+                <i class="fa-solid fa-star"></i></button>
+            {{/if}}
+            {{else if row.item}}
+            {{#if @root.folio.editable}}
+            <button type="button" class="fo-btn fo-fav on" data-action="foItemFavorite" data-tooltip="ACTION.ACTIONS.RemoveFavorite">
                 <i class="fa-solid fa-star"></i></button>
             {{/if}}
             {{else if row.skill}}

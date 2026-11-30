@@ -336,6 +336,49 @@ test("prepareEquipped marks what can be dropped and lists the weapons on the gro
   assert.deepEqual(prepare.prepareEquipped({items: []}, undefined), []);
 });
 
+test("itemFavoriteMode drops, picks up and draws weapons, uses actions and puts on armor", () => {
+  const item = (type, system = {}, properties = []) => ({type, system: {properties: new Set(properties), ...system}});
+  assert.equal(prepare.itemFavoriteMode(item("weapon", {equipped: true, category: "shieldHeavy"})), "drop", "a shield in hand is dropped");
+  assert.equal(prepare.itemFavoriteMode(item("weapon", {equipped: false, dropped: true})), "pickUp", "on the ground it is picked up");
+  assert.equal(prepare.itemFavoriteMode(item("weapon", {equipped: false})), "equip", "a stowed weapon is drawn");
+  assert.equal(prepare.itemFavoriteMode(item("weapon", {equipped: true}, ["natural"])), "details", "claws stay where they are");
+  assert.equal(prepare.itemFavoriteMode(item("weapon", {equipped: true}), "drink"), "drop", "a weapon is dropped even with an action");
+  assert.equal(prepare.itemFavoriteMode(item("consumable", {quantity: 2, equipped: true}), "drink"), "use", "a potion in the toolbelt is drunk");
+  assert.equal(prepare.itemFavoriteMode(item("consumable", {equipped: false, actions: [{id: "drink"}]})), "equip",
+    "a stowed potion goes into the toolbelt first, Crucible grants its action only there");
+  assert.equal(prepare.itemFavoriteMode(item("consumable", {equipped: false, actions: []})), "details", "without an action it is only shown");
+  assert.equal(prepare.itemFavoriteMode(item("talent"), "talentAction"), "use");
+  assert.equal(prepare.itemFavoriteMode(item("armor", {equipped: true})), "unequip");
+  assert.equal(prepare.itemFavoriteMode(item("accessory", {equipped: false})), "equip");
+  assert.equal(prepare.itemFavoriteMode(item("loot")), "details");
+  assert.equal(prepare.itemFavoriteMode(item("talent")), "details", "a passive talent shows its card");
+  assert.equal(prepare.itemFavoriteMode(undefined), "details");
+});
+
+test("toggleFavoriteItem adds, removes and forgets items the actor no longer owns", () => {
+  const owned = new Set(["shield", "potion"]);
+  const owns = id => owned.has(id);
+  assert.deepEqual(prepare.toggleFavoriteItem(undefined, "shield", owns), ["shield"]);
+  assert.deepEqual(prepare.toggleFavoriteItem(["shield"], "potion", owns), ["shield", "potion"]);
+  assert.deepEqual(prepare.toggleFavoriteItem(["shield", "potion"], "shield", owns), ["potion"]);
+  assert.deepEqual(prepare.toggleFavoriteItem(["gone", "shield"], "potion", owns), ["shield", "potion"], "lost items are dropped");
+  assert.deepEqual(prepare.toggleFavoriteItem([], "gone", owns), [], "an item the actor does not own is not added");
+  assert.deepEqual(prepare.toggleFavoriteItem("shield", "potion", owns), ["potion"], "anything but a list starts fresh");
+});
+
+test("favorite items are marked in the equipment list", () => {
+  const item = (id, system) => ({id, uuid: `Actor.a.Item.${id}`, name: id, type: "weapon", img: `${id}.webp`, system: {properties: new Set(), ...system}});
+  const actor = makeActor({[config.FLAGS.favoriteItems]: ["shield", "bow"]},
+    {items: [item("shield", {equipped: true}), item("sword", {equipped: true}), item("bow", {dropped: true, equipped: false})]});
+  assert.deepEqual([...prepare.favoriteItemIds(actor)], ["shield", "bow"]);
+  assert.equal(prepare.favoriteItemIds(makeActor({[config.FLAGS.favoriteItems]: "x"})).size, 0);
+  const rows = prepare.prepareEquipped(actor, [
+    {name: "shield", type: "weapon", uuid: "Actor.a.Item.shield", tags: []},
+    {name: "sword", type: "weapon", uuid: "Actor.a.Item.sword", tags: []}
+  ]);
+  assert.deepEqual(rows.map(r => [r.name, r.favorite]), [["shield", true], ["sword", false], ["bow", true]]);
+});
+
 test("inventoryMove equips if needed and remembers only sections other than the default", () => {
   const shield = makeItem("weapon", {category: "shieldHeavy"});
   assert.deepEqual(prepare.inventoryMove(shield, "armor"), {equip: false, choice: null});

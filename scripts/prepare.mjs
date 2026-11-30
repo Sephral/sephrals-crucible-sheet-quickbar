@@ -603,6 +603,134 @@ export function preparePinnedSkills(scope) {
   return rows;
 }
 
+/** The icon and the hint of what a click on an item among the favorites does. */
+const ITEM_MODES = {
+  drop: {icon: "fa-solid fa-hand-point-down", hint: "FOLIO.ITEMFAV.drop"},
+  pickUp: {icon: "fa-solid fa-hand-back-fist", hint: "FOLIO.ITEMFAV.pickUp"},
+  equip: {icon: "fa-solid fa-shield-plus", hint: "FOLIO.ITEMFAV.equip"},
+  unequip: {icon: "fa-solid fa-shield-minus", hint: "FOLIO.ITEMFAV.unequip"},
+  use: {icon: "fa-solid fa-dice-d20", hint: "FOLIO.ITEMFAV.use"},
+  details: {icon: "fa-solid fa-book-open", hint: "FOLIO.ITEMFAV.details"}
+};
+
+/**
+ * What a click on an item among the favorites does. A weapon (shields are weapons too) is dropped while in hand,
+ * picked up while on the ground and drawn while stowed. Other items use their action, or are put on and taken off
+ * when they can be worn, or show their card.
+ * @param {Item} item
+ * @param {string|null} actionId    The actor action the item grants, if any
+ * @returns {"drop"|"pickUp"|"equip"|"unequip"|"use"|"details"}
+ */
+export function itemFavoriteMode(item, actionId) {
+  const system = item?.system ?? {};
+  if ( (item?.type === "weapon") && !system.properties?.has?.("natural") ) {
+    if ( system.dropped ) return "pickUp";
+    return system.equipped ? "drop" : "equip";
+  }
+  if ( actionId ) return "use";
+  if ( ["armor", "accessory"].includes(item?.type) && ("equipped" in system) ) return system.equipped ? "unequip" : "equip";
+  // Crucible grants the actions of a potion or tool only from the toolbelt: the first click puts it there
+  const hasActions = !!(item?.actions?.length || system.actions?.length);
+  if ( ["consumable", "tool"].includes(item?.type) && ("equipped" in system) && !system.equipped && hasActions ) return "equip";
+  return "details";
+}
+
+/**
+ * The favorite item ids of an actor after a toggle, without ids of items it no longer owns.
+ * @param {string[]|undefined} current
+ * @param {string} itemId
+ * @param {(id: string) => boolean} owns
+ * @returns {string[]}
+ */
+export function toggleFavoriteItem(current, itemId, owns) {
+  const ids = new Set((Array.isArray(current) ? current : []).filter(owns));
+  if ( ids.has(itemId) ) ids.delete(itemId);
+  else if ( owns(itemId) ) ids.add(itemId);
+  return Array.from(ids);
+}
+
+/**
+ * The ids of the items an actor marked as favorites.
+ * @param {Actor} actor
+ * @returns {Set<string>}
+ */
+export function favoriteItemIds(actor) {
+  const ids = actor?.getFlag?.(MODULE_ID, FLAGS.favoriteItems);
+  return new Set(Array.isArray(ids) ? ids : []);
+}
+
+/**
+ * Prepare the items marked as favorites as rows: the shield to drop and pick up again, a potion to drink, armor to
+ * put on. What a click does follows the state of the item, see {@link itemFavoriteMode}.
+ * @param {FolioScope} scope
+ * @returns {Promise<object[]>}
+ */
+export async function prepareFavoriteItems(scope) {
+  const {actor} = scope;
+  const ids = favoriteItemIds(actor);
+  if ( !ids.size ) return [];
+  const actionIndex = itemActionIndex(actor);
+  const actionPoints = actor.system.resources?.action?.value ?? Infinity;
+  const apCost = ap => prepareActivation({ap: {label: _loc("ACTION.TAG.CostAction", {action: ap}),
+    unmet: !!actor.inCombat && (actionPoints < ap)}});
+  const rows = [];
+  for ( const id of ids ) {
+    const item = actor.items.get(id);
+    if ( !item ) continue;
+    const system = item.system;
+    const actionId = actionIndex.get(item.id) ?? null;
+    const mode = itemFavoriteMode(item, actionId);
+    let activation = {cost: [], target: "", costData: "", unmet: false};
+    let usable = true;
+    const subtitle = [];
+    if ( mode === "use" ) {
+      const action = actor.actions[actionId];
+      try {
+        activation = prepareActivation(action.getTags().activation);
+        usable = !activation.unmet && (action._displayOnSheet?.() ?? true);
+      } catch(err) {
+        console.warn(`${MODULE_ID} | Could not read the action of ${item.name}`, err);
+      }
+    }
+    else if ( mode === "drop" ) activation = apCost(0);
+    else if ( mode !== "details" ) {
+      // Drawing a stowed ambush weapon is free, everything else Crucible charges one action in combat
+      const ambush = (mode === "equip") && system.properties?.has?.("ambush");
+      activation = apCost(ambush ? 0 : 1);
+      usable = !activation.unmet;
+    }
+
+    // The state of the item: where a weapon is, whether armor is worn, how many uses or pieces are left
+    let state = "";
+    if ( item.type === "weapon" ) {
+      state = system.dropped ? _loc("FOLIO.OnTheGround") : _loc(system.equipped ? "FOLIO.ITEMFAV.inHand" : "FOLIO.ITEMFAV.stowed");
+    }
+    else if ( mode === "unequip" ) state = _loc("FOLIO.ITEMFAV.worn");
+    else if ( mode === "equip" ) state = _loc("FOLIO.ITEMFAV.stowed");
+    if ( state ) subtitle.push({label: state, source: true});
+    if ( system.uses ) subtitle.push({label: _loc("FOLIO.UsesLeft", {value: system.uses.value, max: system.uses.max}),
+      unmet: system.uses.value <= 0});
+    else if ( (system.quantity ?? 1) > 1 ) subtitle.push({label: `${system.quantity}×`});
+    if ( !state && !subtitle.length ) subtitle.push({label: _loc(CONFIG.Item.typeLabels?.[item.type] ?? item.type)});
+
+    const key = `fav-item:${item.id}`;
+    const expanded = scope.expanded?.has(key) ?? false;
+    const description = system.description?.public ?? system.description;
+    rows.push({
+      kind: "item", item: true, id: item.id, uuid: item.uuid, type: item.type, key, favKey: `i:${item.id}`,
+      name: item.name, img: item.img, section: "item", mode, modeIcon: ITEM_MODES[mode].icon,
+      modeHint: _loc(ITEM_MODES[mode].hint), stateLabel: state, dropped: !!system.dropped,
+      equipable: ["weapon", "armor", "accessory"].includes(item.type) && ("equipped" in system),
+      equipped: !!system.equipped, useAction: (mode === "use") ? actionId : null,
+      cost: activation.cost, costData: activation.costData ?? "", target: activation.target ?? "", subtitle,
+      usable, favorite: true, expanded,
+      search: [item.name, state].filterJoin(" ").toLowerCase(),
+      description: (expanded && (typeof description === "string")) ? await enrich(scope, description) : ""
+    });
+  }
+  return rows;
+}
+
 /**
  * Order favorites by the saved order of the actor; unknown entries follow alphabetically.
  * @param {Actor} actor
@@ -625,11 +753,12 @@ export function orderFavorites(actor, rows) {
  * @param {FolioScope} scope
  * @param {object} [options]
  * @param {object[]} [options.spellbook]       Spellbook rows to pin with the favorites
+ * @param {object[]} [options.items]           Favorite item rows to pin with the favorites
  * @param {object[]} [options.skills]          Pinned skill rows
  * @param {boolean} [options.favoritesOnly]    Skip everything which is not a favorite (quickbar)
  * @returns {Promise<{sections: object[], favorites: object, chips: object[]}>}
  */
-export async function prepareActions(scope, {spellbook=[], skills=[], favoritesOnly=false}={}) {
+export async function prepareActions(scope, {spellbook=[], skills=[], items=[], favoritesOnly=false}={}) {
   const {actor, uiState} = scope;
   const sections = Object.fromEntries(ACTION_SECTIONS.map(id => [id, {
     id, label: _loc(`FOLIO.ACTIONS.${id}`), icon: SECTION_ICONS[id], rows: []
@@ -646,7 +775,7 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
   }
 
   // An adversary without any chosen favorites gets its attacks and abilities on the quickbar instead
-  const autoFill = favoritesOnly && !scope.isHero && !spellbook.length && !skills.length
+  const autoFill = favoritesOnly && !scope.isHero && !spellbook.length && !skills.length && !items.length
     && setting("autoFillAdversaries") && !Object.values(actor.actions ?? {}).some(a => a.isFavorite);
 
   for ( const [actionId, action] of Object.entries(actor.actions ?? {}) ) {
@@ -726,6 +855,7 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
     if ( !favoritesOnly ) sections.spell.rows.push({...row, pinned: true});
   }
   for ( const row of skills ) favorites.rows.push({...row, draggableFav: true});
+  for ( const row of items ) favorites.rows.push({...row, draggableFav: true});
   orderFavorites(actor, favorites.rows);
   favorites.collapsed = !!uiState.collapsed["play.favorites"];
 
@@ -929,14 +1059,16 @@ export function canDropItem(item) {
  */
 export function prepareEquipped(actor, featured) {
   const items = Array.from(actor.items ?? []);
+  const favorites = favoriteItemIds(actor);
   const entries = (featured ?? []).map(e => {
     const item = e.uuid ? items.find(i => i.uuid === e.uuid) : null;
-    return {...e, tags: (e.tags ?? []).filter(Boolean), itemId: item?.id ?? null, canDrop: canDropItem(item), dropped: false};
+    return {...e, tags: (e.tags ?? []).filter(Boolean), itemId: item?.id ?? null, canDrop: canDropItem(item), dropped: false,
+      favorite: !!item && favorites.has(item.id)};
   });
   for ( const item of items ) {
     if ( (item.type !== "weapon") || !item.system?.dropped ) continue;
     entries.push({name: item.name, type: item.type, uuid: item.uuid, img: item.img, itemId: item.id, canDrop: false, dropped: true,
-      tags: [_loc("FOLIO.OnTheGround")]});
+      favorite: favorites.has(item.id), tags: [_loc("FOLIO.OnTheGround")]});
   }
   return entries;
 }
@@ -982,6 +1114,7 @@ export function inventoryColumns(sectionId, entries) {
 export async function prepareInventory(scope, context) {
   const {actor, uiState, editable} = scope;
   const actionIndex = itemActionIndex(actor);
+  const favorites = favoriteItemIds(actor);
   const sections = [];
   const num = tag => {
     const label = tag?.label ?? tag;
@@ -1027,7 +1160,7 @@ export async function prepareInventory(scope, context) {
         showStack: d.showStack,
         equipped: !!d.equipped, dropped: !!d.dropped, css: d.cssClass ?? "",
         equip: equipAction ? {icon: equipAction.icon, tooltip: _loc(equipAction.tooltip)} : null,
-        canDrop: canDropItem(item),
+        canDrop: canDropItem(item), favorite: favorites.has(item.id),
         actionId, usable: !!actionId,
         search: [item.name, ...Object.values(d.tags).map(t => t?.label ?? t)].filterJoin(" ").toLowerCase(),
         expanded,
@@ -1065,6 +1198,7 @@ export async function prepareInventory(scope, context) {
 export async function prepareTalents(scope, context) {
   const {actor, uiState, isHero} = scope;
   const actionIndex = itemActionIndex(actor);
+  const favorites = favoriteItemIds(actor);
   const sections = [];
   for ( const [sectionId, section] of Object.entries(context.talents ?? {}) ) {
     const rows = [];
@@ -1089,7 +1223,7 @@ export async function prepareTalents(scope, context) {
       rows.push({
         id: item.id, uuid: item.uuid, key, name: item.name, img: item.img,
         subtitle, cost: activation.cost, target: activation.target,
-        actionId, usable: !!actionId,
+        actionId, usable: !!actionId, favorite: favorites.has(item.id),
         draggable: !isHero,
         search: [item.name, ...subtitle.map(s => s.label)].filterJoin(" ").toLowerCase(),
         expanded,

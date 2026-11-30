@@ -1798,6 +1798,28 @@
   opacity: .55;
 }
 
+/* Drop or pick up and the favorite star sit together right of the name */
+.folio .fo-equip:has(> .fo-equip-btns) {
+  grid-template-columns: 26px 1fr auto;
+}
+
+.folio .fo-equip > .fo-equip-btns {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Items among the favorites: a weapon on the ground looks set aside until it is picked up again */
+.folio .fo-row.is-dropped .fo-icon img,
+.folio .fo-qb-action.is-dropped img {
+  opacity: .55;
+  filter: grayscale(.5);
+}
+
 .folio .fo-equip.dropped .fo-equip-name {
   font-style: italic;
 }

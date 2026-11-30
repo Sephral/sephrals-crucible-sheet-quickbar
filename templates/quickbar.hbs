@@ -75,6 +75,15 @@
                 {{#if a.fp}}<span class="fo-qb-cost fp{{#if a.fpUnmet}} unmet{{/if}}" inert>{{a.fp}}</span>{{/if}}
                 {{#if a.targetProblem}}<span class="fo-qb-invalid" data-tooltip="{{a.targetProblem}}"><i class="fa-solid fa-ban"></i></span>{{/if}}
             </button>
+            {{else if a.item}}
+            <button type="button" class="fo-qb-action is-item{{#unless a.usable}} unusable{{/unless}}{{#if a.dropped}} is-dropped{{/if}}" data-item-id="{{a.id}}" data-fav-item
+                    data-action="foItemFav" data-key="{{a.key}}" data-fav-key="{{a.favKey}}" data-tooltip-direction="UP"{{#if a.useAction}} data-use-action="{{a.useAction}}"{{/if}}{{#if a.equipable}} data-equipped="{{a.equipped}}"{{/if}}{{#if a.costData}} data-cost="{{a.costData}}"{{/if}}
+                    data-tooltip-html="<strong>{{a.name}}</strong>{{#if a.stateLabel}} · {{a.stateLabel}}{{/if}}{{#if a.costText}}<br>{{a.costText}}{{/if}}<br><em>{{a.modeHint}}</em>">
+                <img src="{{a.img}}" alt="{{a.name}}" inert>
+                <i class="{{a.modeIcon}} fo-qb-book" inert></i>
+                {{#if a.ap}}<span class="fo-qb-cost ap{{#if a.apUnmet}} unmet{{/if}}" inert>{{a.ap}}</span>{{/if}}
+                {{#if a.fp}}<span class="fo-qb-cost fp{{#if a.fpUnmet}} unmet{{/if}}" inert>{{a.fp}}</span>{{/if}}
+            </button>
             {{else if a.skill}}
             <button type="button" class="fo-qb-action is-skill" data-pinned-skill data-skill="{{a.id}}" data-action="foSkill"
                     data-key="{{a.key}}" data-fav-key="{{a.favKey}}" data-tooltip-direction="UP"

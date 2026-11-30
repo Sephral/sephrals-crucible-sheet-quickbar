@@ -48,6 +48,11 @@
                         <div class="fo-cell fo-cost">{{> "folio.cost" cost=row.cost}}</div>
                         <div class="fo-cell fo-target">{{row.target}}</div>
                         <div class="fo-cell fo-ctrl">
+                            {{#if @root.folio.editable}}
+                            <button type="button" class="fo-btn fo-fav{{#if row.favorite}} on{{/if}}" data-action="foItemFavorite"
+                                    data-tooltip="{{#if row.favorite}}ACTION.ACTIONS.RemoveFavorite{{else}}ACTION.ACTIONS.AddFavorite{{/if}}">
+                                <i class="{{#if row.favorite}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></button>
+                            {{/if}}
                             <button type="button" class="fo-btn" data-action="foItemEdit" data-tooltip="TALENT.ACTIONS.Edit"><i class="fa-solid fa-book-open"></i></button>
                             {{#if (and @root.folio.talents.canDelete @root.folio.unlocked)}}
                             <button type="button" class="fo-btn fo-danger" data-action="foItemDelete" data-tooltip="TALENT.ACTIONS.Delete"><i class="fa-solid fa-trash"></i></button>

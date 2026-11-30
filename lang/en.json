@@ -20,6 +20,17 @@
     "OnTheGround": "On the ground",
     "DropHint": "Drop: costs no action. Picking it up again in combat costs one.",
     "PickUpHint": "Pick up: in combat this costs one action.",
+    "ITEMFAV": {
+      "inHand": "In hand",
+      "stowed": "Stowed",
+      "worn": "Worn",
+      "drop": "Click: drop it, costs no action",
+      "pickUp": "Click: pick it up, costs one action in combat",
+      "equip": "Click: equip it, costs one action in combat",
+      "unequip": "Click: take it off",
+      "use": "Click: use it",
+      "details": "Click: show the item"
+    },
     "Bonus": "Bonus",
     "Passive": "Passive",
     "SkillHint": "Click: roll · Shift+click: skip dialog",

@@ -8,8 +8,8 @@ import {
 import {openSettings} from "./settings.mjs";
 import {setActorChoice} from "./sheet-choice.mjs";
 import {
-  acceptsInventoryDrop, canDropItem, computeDefenses, getProgressIssues, inventoryChoices, inventoryMove, prepareAbilities,
-  prepareActionChips,
+  acceptsInventoryDrop, canDropItem, computeDefenses, favoriteItemIds, getProgressIssues, inventoryChoices, inventoryMove,
+  itemActionIndex, itemFavoriteMode, prepareAbilities, prepareActionChips, prepareFavoriteItems, toggleFavoriteItem,
   prepareActions, prepareAttunements, prepareEffects, prepareEquipped, prepareHeader, prepareInventory, prepareLastSpell,
   preparePinnedSkills, prepareQuickbarButtons, prepareResistances, prepareSkills, prepareSpellbook, prepareSpells,
   prepareTalents, prepareTargets, prepareTraining
@@ -58,6 +58,8 @@ export function FolioSheetMixin(Base) {
         foItemDelete: FolioSheet.#onItemDelete,
         foItemEquip: FolioSheet.#onItemEquip,
         foItemDrop: FolioSheet.#onItemDrop,
+        foItemFav: FolioSheet.#onUseFavoriteItem,
+        foItemFavorite: FolioSheet.#onToggleItemFavorite,
         foItemCreate: FolioSheet.#onItemCreate,
         foUses: FolioSheet.#onChangeUses,
         foEffectToggle: FolioSheet.#onEffectToggle,
@@ -383,8 +385,9 @@ export function FolioSheetMixin(Base) {
       folio.defenses = await safe("defenses", () => computeDefenses(this.document), null);
       folio.spellbook = await safe("spellbook", () => prepareSpellbook(scope), []);
       folio.pinnedSkills = await safe("pinned skills", () => preparePinnedSkills(scope), []);
+      folio.favoriteItems = await safe("favorite items", () => prepareFavoriteItems(scope), []);
       folio.actions = await safe("actions", () => prepareActions(scope, {spellbook: folio.spellbook,
-        skills: folio.pinnedSkills}), {sections: [], favorites: {rows: []}});
+        skills: folio.pinnedSkills, items: folio.favoriteItems}), {sections: [], favorites: {rows: []}});
       folio.actions.chips = prepareActionChips(folio.actions.sections, this.#filters.play.section);
       folio.skills = await safe("skills", () => prepareSkills(scope, context), []);
       folio.resistances = await safe("resistances", () => prepareResistances(scope), {groups: []});
@@ -422,7 +425,8 @@ export function FolioSheetMixin(Base) {
       const safe = this.#safe.bind(this);
       const spellbook = await safe("spellbook", () => prepareSpellbook(scope), []);
       const skills = await safe("pinned skills", () => preparePinnedSkills(scope), []);
-      const actions = await safe("actions", () => prepareActions(scope, {spellbook, skills, favoritesOnly: true}),
+      const items = await safe("favorite items", () => prepareFavoriteItems(scope), []);
+      const actions = await safe("actions", () => prepareActions(scope, {spellbook, skills, items, favoritesOnly: true}),
         {favorites: {rows: []}});
       const lastSpell = setting("repeatSpell") ? await safe("last spell", () => prepareLastSpell(scope), null) : null;
       const showTargets = setting("quickbarTargets");
@@ -912,9 +916,11 @@ export function FolioSheetMixin(Base) {
           onClick: (_e, li) => this.#togglePinnedSkill(li.dataset.skill)}
       ], {jQuery: false});
 
-      new ContextMenu(this.element, ".fo-row[data-item-id]", [
+      new ContextMenu(this.element, ".fo-row[data-item-id], .fo-qb-action[data-item-id]", [
         {label: "FOLIO.MENU.Use", icon: icon("fa-dice-d20"), visible: li => !!li.dataset.useAction,
           onClick: (_e, li) => this.#useAction(li.dataset.useAction, {dialog: true})},
+        {label: "FOLIO.MENU.Favorite", icon: icon("fa-star"), visible: editable,
+          onClick: (_e, li) => this.#toggleItemFavorite(li.dataset.itemId)},
         {label: "FOLIO.MENU.Details", icon: icon("fa-book-open"), visible: notQuickbar,
           onClick: (_e, li) => this.#toggleExpanded(li.dataset.key)},
         {label: "FOLIO.MENU.Equip", icon: icon("fa-shield-plus"),
@@ -1443,6 +1449,48 @@ export function FolioSheetMixin(Base) {
       } catch(err) {
         ui.notifications.warn(err.message);
       }
+    }
+
+    /**
+     * A click on an item among the favorites: drop the shield, pick it up again, draw a weapon, drink the potion, put
+     * on the armor, or show the item. Users who may only look at the actor see the item.
+     * @this {FolioSheet}
+     * @param {PointerEvent} event
+     * @param {HTMLElement} target
+     */
+    static async #onUseFavoriteItem(event, target) {
+      const item = this.#getItem(target);
+      if ( !item ) return;
+      const actionId = itemActionIndex(this.document).get(item.id) ?? null;
+      const mode = this.isEditable ? itemFavoriteMode(item, actionId) : "details";
+      countFeature(MODULE_ID, "itemFavorite");
+      game.tooltip.deactivate();
+      switch ( mode ) {
+        case "drop": return this.#dropItem(item);
+        case "pickUp":
+        case "equip":
+        case "unequip": return this.#equipItem(item);
+        case "use": return this.#useAction(actionId, {event});
+        default: return item.sheet.render({force: true});
+      }
+    }
+
+    /** @this {FolioSheet} */
+    static async #onToggleItemFavorite(event, target) {
+      event.stopPropagation();
+      await this.#toggleItemFavorite(target.closest("[data-item-id]")?.dataset.itemId);
+    }
+
+    /**
+     * Mark an item as a favorite or take the mark away. Ids of items the actor no longer owns are dropped on the way.
+     * @param {string} itemId
+     */
+    async #toggleItemFavorite(itemId) {
+      const actor = this.document;
+      if ( !itemId || !actor.items.has(itemId) ) return;
+      game.tooltip.deactivate();
+      const ids = toggleFavoriteItem(Array.from(favoriteItemIds(actor)), itemId, id => actor.items.has(id));
+      await actor.setFlag(MODULE_ID, FLAGS.favoriteItems, ids);
     }
 
     /** @this {FolioSheet} */

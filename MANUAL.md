@@ -60,6 +60,7 @@ The module brings German skill and training names (Athletik, Wahrnehmung, Arkane
 | Equip and stow | Drag an item onto an inventory section |
 | Drop a weapon | Hand icon beside a weapon or shield in hand, in the play tab and the inventory, or its right click menu. Costs no action. The weapon then lies on the ground, and the fist icon picks it up again (one action in combat). Natural weapons cannot be dropped |
 | Pin skills | Pin icon next to a skill: it then appears among the favorites and in the quickbar |
+| Favorite items | Star beside any item in the inventory, the talents and the equipment list (or *Toggle favorite* in its right click menu). Among the favorites and in the quickbar a click does what fits the item: a weapon or shield in hand is dropped (no action), picked up again from the ground and drawn when stowed (one action each in combat), armor and accessories are taken off and put on, a stowed potion or tool goes into the toolbelt first (Crucible grants its action only there), an item or talent with an action uses it, anything else shows its sheet |
 | Charges | −/+ next to charges in the inventory |
 | Keyboard | Every clickable element is reachable with Tab. Enter or Space triggers it |
 | Keybindings | Switch between sheet and quickbar, end your turn, use quickbar buttons 1 to 9. They have no default keys, because core already uses the digits and Q/E. Assign them under *Configure Controls* |
@@ -71,7 +72,7 @@ The module brings German skill and training names (Athletik, Wahrnehmung, Arkane
 **Double click the title bar** of the sheet (or use the button in the header) to turn the sheet into a small, translucent bar that can stay open during play. Double click again (or use the arrow button in the bar) to restore the full sheet in its old place. It works for adversaries too.
 
 * Portrait with level and initiative, health and morale as bars with direct input ("-7", "+5"), action, focus and heroism pips, defenses, active conditions, *End turn*.
-* Action bar: favorites, spellbook entries and pinned skills in favorite order, with cost or bonus badges. Click to use, Shift+click to use immediately, right click for the menu, hover for Crucible's card. Exactly your starred actions: one that cannot be used right now (for example *Delay* outside your turn) stays, dimmed. Actions Crucible shows only when they apply (*Escape* while restrained, *Fall* while falling) join the bar while they apply.
+* Action bar: favorites, spellbook entries, favorite items and pinned skills in favorite order, with cost or bonus badges. Click to use, Shift+click to use immediately, right click for the menu, hover for Crucible's card. Exactly your starred actions: one that cannot be used right now (for example *Delay* outside your turn) stays, dimmed. Actions Crucible shows only when they apply (*Escape* while restrained, *Fall* while falling) join the bar while they apply.
 * The dice button expands all skills for direct checks.
 * Transparent while the mouse is elsewhere (*Quickbar opacity* setting), fully visible on hover and on your turn (then the frame glows).
 * Escape does not close the bar. Mode, position and *open* are remembered per actor in the browser. An open bar reopens after a reload.

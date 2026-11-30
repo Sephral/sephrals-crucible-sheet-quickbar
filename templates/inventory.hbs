@@ -67,6 +67,9 @@
                             <button type="button" class="fo-btn fo-equip{{#if row.equipped}} on{{/if}}" data-action="foItemEquip"
                                     data-tooltip="{{row.equip.tooltip}}"><i class="{{row.equip.icon}}"></i></button>
                             {{/if}}
+                            <button type="button" class="fo-btn fo-fav{{#if row.favorite}} on{{/if}}" data-action="foItemFavorite"
+                                    data-tooltip="{{#if row.favorite}}ACTION.ACTIONS.RemoveFavorite{{else}}ACTION.ACTIONS.AddFavorite{{/if}}">
+                                <i class="{{#if row.favorite}}fa-solid{{else}}fa-regular{{/if}} fa-star"></i></button>
                             {{#if @root.folio.unlocked}}
                             <button type="button" class="fo-btn" data-action="foItemEdit" data-tooltip="ITEM.ACTIONS.Edit"><i class="fa-solid fa-pen-to-square"></i></button>
                             <button type="button" class="fo-btn fo-danger" data-action="foItemDelete" data-tooltip="ITEM.ACTIONS.Delete"><i class="fa-solid fa-trash"></i></button>

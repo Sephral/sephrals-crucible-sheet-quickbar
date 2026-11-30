@@ -97,6 +97,7 @@ export const FLAGS = {
   spellFavorites: "spellFavorites",
   favoriteOrder: "favoriteOrder",
   pinnedSkills: "pinnedSkills",
+  favoriteItems: "favoriteItems",
   inventorySections: "inventorySections"
 };
 

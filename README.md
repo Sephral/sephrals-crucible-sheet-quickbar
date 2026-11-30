@@ -15,7 +15,7 @@ Dense lists, a play and an edit mode, search and inline details, all in Crucible
 ## Highlights
 
 * **Everything in view:** health, wounds, morale, defenses, action, focus and heroism always sit in the header. No more switching tabs in the middle of a turn.
-* **The quickbar:** double click the title bar and the sheet becomes a small, translucent bar that stays open on the map. Favorites, spells and pinned skills, one click each.
+* **The quickbar:** double click the title bar and the sheet becomes a small, translucent bar that stays open on the map. Favorites, spells, items and pinned skills, one click each. Your shield drops with one click and comes back with the next.
 * **The right action, fast:** searchable action lists with cost chips and a *usable now* filter that hides what you cannot pay right now. Hover an action to see which pips it costs.
 * **A spellbook for composed spells:** save your favorite combinations of rune, gesture and inflection and cast them again with one click.
 * **Made for combat:** your quickbar opens when your turn begins and tells you when you are next. Targeted tokens show their defenses, distance and conditions, and actions that cannot reach them are marked.
