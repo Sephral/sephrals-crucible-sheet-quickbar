@@ -650,15 +650,18 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
     && setting("autoFillAdversaries") && !Object.values(actor.actions ?? {}).some(a => a.isFavorite);
 
   for ( const [actionId, action] of Object.entries(actor.actions ?? {}) ) {
+    // The favorites are exactly the starred actions, also while one cannot be used (Delay outside the own turn).
+    // Crucible's own suggestions (Strike, Reactive Strike, Cast Spell) stay in their sections.
     const favorite = !!action.isFavorite;
-    let pinned = false;
+    const pinned = favorite;
     let shown = true;
     try {
       shown = action._displayOnSheet?.() ?? true;
-      pinned = (favorite || action.autoFavorite) && shown;
     } catch(err) {
-      pinned = favorite;
+      shown = true;
     }
+    // Actions Crucible hides until they apply (Escape while restrained, Fall while falling) appear only then
+    const situational = action.suppressFromSheet && shown;
 
     let sectionId = "general";
     for ( const [tag, id] of Object.entries(ACTION_TAG_SECTIONS) ) {
@@ -667,8 +670,9 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
         break;
       }
     }
-    const filled = autoFill && !pinned && shown && !action.suppressFromSheet && (AUTO_FILL_SECTIONS.has(sectionId)
-      || (actionId === "defend") || ((sectionId === "general") && (action.item?.type === "talent")));
+    const filled = !pinned && ((favoritesOnly && situational) || (autoFill && shown && !action.suppressFromSheet
+      && (AUTO_FILL_SECTIONS.has(sectionId) || (actionId === "defend")
+        || ((sectionId === "general") && (action.item?.type === "talent")))));
     if ( favoritesOnly && !pinned && !filled ) continue;
 
     let tags = {activation: {}, action: {}};
@@ -701,7 +705,7 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
     const row = {
       kind: "action", id: actionId, key, favKey: `a:${actionId}`, name: action.name, img: action.img,
       section: sectionId, cost: activation.cost, costData: activation.costData, target: activation.target, subtitle,
-      usable: !activation.unmet && !context.some(c => c.unmet),
+      usable: shown && !activation.unmet && !context.some(c => c.unmet),
       favorite, canEdit: !!action.parent,
       search: [action.name, item?.name, ...context.map(c => c.label)].filterJoin(" ").toLowerCase(),
       expanded,
@@ -712,7 +716,7 @@ export async function prepareActions(scope, {spellbook=[], skills=[], favoritesO
       row.pinned = true;
     }
     else if ( filled ) favorites.rows.push({...row, autoFilled: true});
-    if ( action.suppressFromSheet || favoritesOnly ) continue;
+    if ( (action.suppressFromSheet && !situational) || favoritesOnly ) continue;
     sections[sectionId].rows.push(row);
   }
 

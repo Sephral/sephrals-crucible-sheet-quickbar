@@ -71,7 +71,7 @@ The module brings German skill and training names (Athletik, Wahrnehmung, Arkane
 **Double click the title bar** of the sheet (or use the button in the header) to turn the sheet into a small, translucent bar that can stay open during play. Double click again (or use the arrow button in the bar) to restore the full sheet in its old place. It works for adversaries too.
 
 * Portrait with level and initiative, health and morale as bars with direct input ("-7", "+5"), action, focus and heroism pips, defenses, active conditions, *End turn*.
-* Action bar: favorites, spellbook entries and pinned skills in favorite order, with cost or bonus badges. Click to use, Shift+click to use immediately, right click for the menu, hover for Crucible's card. Outside your own turn Crucible adds reactions automatically.
+* Action bar: favorites, spellbook entries and pinned skills in favorite order, with cost or bonus badges. Click to use, Shift+click to use immediately, right click for the menu, hover for Crucible's card. Exactly your starred actions: one that cannot be used right now (for example *Delay* outside your turn) stays, dimmed. Actions Crucible shows only when they apply (*Escape* while restrained, *Fall* while falling) join the bar while they apply.
 * The dice button expands all skills for direct checks.
 * Transparent while the mouse is elsewhere (*Quickbar opacity* setting), fully visible on hover and on your turn (then the frame glows).
 * Escape does not close the bar. Mode, position and *open* are remembered per actor in the browser. An open bar reopens after a reload.
