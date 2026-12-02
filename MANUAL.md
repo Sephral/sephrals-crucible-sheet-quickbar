@@ -87,7 +87,7 @@ The module brings German skill and training names (Athletik, Wahrnehmung, Arkane
 
 ## Spellbook
 
-Composed spells (rune + gesture + optional inflection, and the damage type where it can be chosen) can be saved as presets and cast again with one click. They belong to the character, so they are available on every device.
+Composed spells (rune + gesture + optional inflection, and the damage type where it can be chosen) can be saved as presets and cast again with one click. They belong to the character, so they are available on every device. The damage type choices come from the rune: the three physical types for Kinesis, and since Crucible 0.12 heal or harm for runes a talent lets cast both ways. When Crucible locks a part of the spell in its dialog, the strip keeps that part and disables presets that would change it.
 
 | Where | What |
 | --- | --- |

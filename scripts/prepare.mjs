@@ -278,7 +278,11 @@ export function prepareHeader(scope, issues) {
     if ( effect.disabled ) continue;
     const maintenance = effect.system?.maintenance ?? {};
     const maintained = !!(effect.system?.properties?.has?.("maintained") || maintenance.cost || maintenance.hands);
-    const due = maintained && !!effect.system?.suppression?.maintenance;
+    // Due only while maintenance is the one reason it is suppressed (Crucible 0.12 also suppresses for an incapacitated
+    // maintainer or a lost source, and paying would not lift those)
+    const suppression = effect.system?.suppression ?? {};
+    const due = maintained && !!suppression.maintenance
+      && Object.entries(suppression).every(([reason, suppressed]) => !suppressed || (reason === "maintenance"));
     if ( effect.isSuppressed && !due ) continue;
     if ( !effect.statuses.size && !effect.isTemporary && !maintained ) continue;
     conditions.push(prepareCondition(effect, maintenance, maintained, {due, ownTurn}));
@@ -387,7 +391,10 @@ function prepareCondition(effect, maintenance, maintained, {due=false, ownTurn=f
   if ( due && ownTurn && effect.isOwner ) {
     try {
       const action = effect.system?.getMaintainAction?.();
-      if ( action ) maintainLabel = _loc("BASE_EFFECT.ACTIONS.MaintainCost", {cost: action.cost?.focus ?? maintenance.cost ?? 0});
+      const focus = action?.cost?.focus ?? maintenance.cost ?? 0;
+      // Maintenance without a Focus cost (Crucible 0.12) reads just "Maintain"
+      if ( action ) maintainLabel = (!focus && game.i18n.has("BASE_EFFECT.ACTIONS.Maintain"))
+        ? _loc("BASE_EFFECT.ACTIONS.Maintain") : _loc("BASE_EFFECT.ACTIONS.MaintainCost", {cost: focus});
     } catch(err) {
       maintainLabel = "";
     }

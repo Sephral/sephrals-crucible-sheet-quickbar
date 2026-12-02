@@ -242,6 +242,7 @@
       "Empty": "Noch leer: Rune, Geste und Flexion wählen, dann auf „Speichern“ klicken.",
       "BookEmpty": "Noch keine gespeicherten Zauber. Lege sie mit „Zauber erstellen“ an oder speichere sie direkt im Zauberdialog.",
       "Missing": "Nicht mehr bekannt: {components}",
+      "Locked": "Der Zauberdialog legt einen Teil dieses Zaubers fest",
       "Unknown": "unbekannt: {components}",
       "Cast": "Wirken (Dialog vorausgefüllt)",
       "CastQuick": "Sofort wirken (ohne Dialog)",

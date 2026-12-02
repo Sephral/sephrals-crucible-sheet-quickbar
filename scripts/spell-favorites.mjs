@@ -83,12 +83,40 @@ function matches(favorite, spellId, damageType) {
 /* -------------------------------------------- */
 
 /**
+ * The damage types a caster chooses from for a rune. Crucible 0.12 lists them on the rune (Kinesis offers the three
+ * physical types, a restorative rune heals or harms), 0.11 marked the physical rune only.
+ * @param {object|undefined} rune
+ * @returns {string[]}
+ */
+export function runeDamageChoices(rune) {
+  if ( Array.isArray(rune?.damageTypes) && (rune.damageTypes.length > 1) ) return [...rune.damageTypes];
+  if ( rune?.damageType === "physical" ) return ["bludgeoning", "piercing", "slashing"];
+  return [];
+}
+
+/**
+ * The label of a damage type choice, healing or rallying for the restoring choice.
+ * @param {object|undefined} rune
+ * @param {string} value
+ * @returns {string}
+ */
+function damageChoiceLabel(rune, value) {
+  if ( value === "restoration" ) {
+    const tag = (rune?.resource === "morale") ? "rallying" : "healing";
+    return _loc(SYSTEM.ACTION.TAGS?.[tag]?.label ?? tag);
+  }
+  return _loc(SYSTEM.DAMAGE_TYPES[value]?.label ?? value);
+}
+
+/**
  * The damage type worth remembering for a spell: only runes whose damage type the caster chooses.
  * @param {CrucibleSpellAction} spell
  * @returns {string}
  */
 function choosableDamageType(spell) {
-  return (spell.rune?.damageType === "physical") ? (spell.damage?.type || "") : "";
+  if ( !runeDamageChoices(spell.rune).length ) return "";
+  const chosen = Array.isArray(spell.rune?.damageTypes) ? spell.damageType : spell.damage?.type;
+  return chosen || "";
 }
 
 /* -------------------------------------------- */
@@ -408,9 +436,11 @@ function onRenderSpellCastDialog(app, element) {
     hint.textContent = _loc("FOLIO.SPELLFAV.Empty");
     chips.append(hint);
   }
+  const locked = lockedConflicts(app, spell);
   for ( const favorite of favorites ) {
     const built = buildSpell(actor, favorite);
     const missing = missingComponents(actor, favorite);
+    const blocked = locked(favorite);
     const chip = document.createElement("button");
     chip.type = "button";
     chip.className = "fo-spellfav-chip";
@@ -419,6 +449,11 @@ function onRenderSpellCastDialog(app, element) {
       chip.classList.add("missing");
       chip.disabled = true;
       chip.dataset.tooltip = _loc("FOLIO.SPELLFAV.Missing", {components: missing.join(", ")});
+    }
+    else if ( blocked ) {
+      chip.classList.add("missing");
+      chip.disabled = true;
+      chip.dataset.tooltip = "FOLIO.SPELLFAV.Locked";
     }
     else chip.dataset.tooltip = "FOLIO.SPELLFAV.ApplyHint";
     const img = document.createElement("img");
@@ -453,11 +488,30 @@ function onRenderSpellCastDialog(app, element) {
 function applyComposition(app, favorite) {
   const {rune, gesture, inflection} = parseSpellId(favorite.id);
   const changes = {rune, gesture, inflection};
+  // Components the dialog locks (Crucible 0.12) stay as they are
+  for ( const field of app._lockedFields ?? [] ) delete changes[field];
   if ( favorite.damageType ) changes.damageType = favorite.damageType;
   app.action.updateSource(changes);
   app.roll = crucible.api.dice.StandardCheck.fromAction(app.action);
   app._clearTargetRegion?.();
   app.render({window: {title: app.title}});
+}
+
+/**
+ * Which favorites a dialog cannot load because it locks a component to another value (Crucible 0.12 can lock the
+ * rune, gesture or inflection of its spell dialog).
+ * @param {ApplicationV2} app
+ * @param {object} spell      The spell of the dialog
+ * @returns {(favorite: SpellFavorite) => boolean}
+ */
+function lockedConflicts(app, spell) {
+  const locked = app._lockedFields;
+  if ( !locked?.size ) return () => false;
+  const current = parseSpellId(spell.id);
+  return favorite => {
+    const wanted = parseSpellId(favorite.id);
+    return [...locked].some(field => (field in wanted) && ((wanted[field] ?? null) !== (current[field] ?? null)));
+  };
 }
 
 /* -------------------------------------------- */
@@ -503,8 +557,6 @@ export async function openSpellComposer(actor) {
   const esc = foundry.utils.escapeHTML;
   const options = (list, blank) => (blank ? `<option value=""></option>` : "")
     + list.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
-  const damageTypes = ["bludgeoning", "piercing", "slashing"]
-    .map(id => `<option value="${id}">${esc(SYSTEM.DAMAGE_TYPES[id].label)}</option>`).join("");
   const content = `
   <div class="fo-composer">
     <div class="form-group"><label>${_loc("SPELL.COMPONENTS.Rune")}</label>
@@ -514,7 +566,7 @@ export async function openSpellComposer(actor) {
     <div class="form-group"><label>${_loc("SPELL.COMPONENTS.Inflection")}</label>
       <div class="form-fields"><select name="inflection" ${inflections.length ? "" : "disabled"}>${options(inflections, true)}</select></div></div>
     <div class="form-group fo-composer-damage" hidden><label>${_loc("SPELL.DamageType")}</label>
-      <div class="form-fields"><select name="damageType">${damageTypes}</select></div></div>
+      <div class="form-fields"><select name="damageType"></select></div></div>
     <div class="form-group"><label>${_loc("FOLIO.SPELLFAV.Name")}</label>
       <div class="form-fields"><input type="text" name="label" placeholder="${_loc("FOLIO.SPELLFAV.NamePlaceholder")}"></div></div>
     <div class="fo-composer-preview"></div>
@@ -526,17 +578,26 @@ export async function openSpellComposer(actor) {
     const id = ["spell", data.rune || "none", data.gesture || "none", data.inflection || "none"].join(".");
     const favorite = {id};
     if ( data.label?.trim() ) favorite.label = data.label.trim();
-    const rune = g.runes.get(data.rune);
-    if ( rune?.damageType === "physical" ) favorite.damageType = data.damageType || "piercing";
+    const choices = runeDamageChoices(g.runes.get(data.rune));
+    if ( choices.length ) favorite.damageType = choices.includes(data.damageType) ? data.damageType : choices[0];
     return favorite;
   };
 
   /** Show name, cost and targeting of the selected composition. */
   const preview = form => {
+    // The damage type choice follows the selected rune
+    const rune = g.runes.get(form.elements.rune.value);
+    const choices = runeDamageChoices(rune);
+    const select = form.elements.damageType;
+    if ( select.dataset.rune !== (rune?.id ?? "") ) {
+      const keep = select.value;
+      select.innerHTML = choices.map(id => `<option value="${esc(id)}">${esc(damageChoiceLabel(rune, id))}</option>`).join("");
+      if ( choices.includes(keep) ) select.value = keep;
+      select.dataset.rune = rune?.id ?? "";
+    }
+    form.querySelector(".fo-composer-damage").hidden = !choices.length;
     const favorite = read(form);
     const spell = buildSpell(actor, favorite);
-    const physical = g.runes.get(form.elements.rune.value)?.damageType === "physical";
-    form.querySelector(".fo-composer-damage").hidden = !physical;
     const box = form.querySelector(".fo-composer-preview");
     if ( !spell ) {
       box.innerHTML = "";

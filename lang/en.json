@@ -242,6 +242,7 @@
       "Empty": "Empty: choose rune, gesture and inflection, then click “Save”.",
       "BookEmpty": "No saved spells yet. Add them with “Create Spell” or save them right in the spell dialog.",
       "Missing": "No longer known: {components}",
+      "Locked": "The spell dialog keeps a part of this spell fixed",
       "Unknown": "unknown: {components}",
       "Cast": "Cast (dialog pre-filled)",
       "CastQuick": "Cast now (skip dialog)",

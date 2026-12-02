@@ -446,3 +446,13 @@ test("inCharacterCreation recognizes Crucible's creation sheet on heroes only", 
   assert.ok(!inCharacterCreation(actor("adversary", "crucible.HeroCreationSheet")));
   delete globalThis.crucible;
 });
+
+test("runeDamageChoices reads the choices Crucible 0.12 puts on a rune and keeps the 0.11 physical rune", () => {
+  assert.deepEqual(spells.runeDamageChoices({damageType: "poison", damageTypes: ["poison", "restoration"]}), ["poison", "restoration"],
+    "a restorative rune heals or harms");
+  assert.deepEqual(spells.runeDamageChoices({damageType: "bludgeoning", damageTypes: ["bludgeoning", "piercing", "slashing"]}),
+    ["bludgeoning", "piercing", "slashing"], "Kinesis on 0.12");
+  assert.deepEqual(spells.runeDamageChoices({damageType: "physical"}), ["bludgeoning", "piercing", "slashing"], "Kinesis on 0.11");
+  assert.deepEqual(spells.runeDamageChoices({damageType: "fire", damageTypes: ["fire"]}), [], "a single type is no choice");
+  assert.deepEqual(spells.runeDamageChoices(undefined), []);
+});

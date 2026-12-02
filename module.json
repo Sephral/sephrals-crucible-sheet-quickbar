@@ -21,7 +21,7 @@
         "type": "system",
         "compatibility": {
           "minimum": "0.11.0",
-          "verified": "0.11.3"
+          "verified": "0.12.0"
         }
       }
     ]

@@ -716,7 +716,10 @@ export function FolioSheetMixin(Base) {
       if ( !move ) return;
       if ( move.equip ) {
         try {
-          await created.update({system: this.document.canEquipItem(created)});
+          const equip = this.document.canEquipItem(created);
+          // Like Crucible 0.12: magic items an adversary equips are invested at once, otherwise their affixes stay off
+          if ( (this.document.type === "adversary") && created.system.requiresInvestment && equip.equipped ) equip.invested = true;
+          await created.update({system: equip});
         } catch(err) {
           return ui.notifications.warn(err.message);
         }
