@@ -19,6 +19,7 @@ import {
   quickUseProblem, removeSpellFavorite, renameSpellFavorite, resolveActorToken
 } from "./spell-favorites.mjs";
 import {countFeature, markUsed} from "./usage.mjs";
+import {renderTip, tipUsed} from "./tips.mjs";
 
 export {MODULE_ID};
 
@@ -581,6 +582,7 @@ export function FolioSheetMixin(Base) {
         this.setPosition({width: this.options.position.width, height: this.options.position.height});
       }
       this.#costSource = null;
+      if ( !this.#quickbar ) renderTip(el.querySelector(".window-content"), MODULE_ID, {app: this});
       if ( this.#quickbar ) {
         if ( options.isFirstRender ) {
           let bar = actorEntry(loadUIState().quickbar, this.document)?.bar;
@@ -1031,7 +1033,10 @@ export function FolioSheetMixin(Base) {
     async toggleQuickbar(force) {
       const on = force ?? !this.#quickbar;
       if ( on === this.#quickbar ) return;
-      if ( !this.options.folioSelfTest ) countFeature(MODULE_ID, "quickbarToggle");
+      if ( !this.options.folioSelfTest ) {
+        countFeature(MODULE_ID, "quickbarToggle");
+        tipUsed(MODULE_ID, "quickbarToggle");
+      }
       if ( !on ) this.folioAutoBar = false; // Opening the full sheet makes a combat bar an ordinary sheet
       game.tooltip.deactivate();
       const stored = this.options.folioSelfTest ? {} : (actorEntry(loadUIState().quickbar, this.document) ?? {});
@@ -1467,6 +1472,7 @@ export function FolioSheetMixin(Base) {
       const actionId = itemActionIndex(this.document).get(item.id) ?? null;
       const mode = this.isEditable ? itemFavoriteMode(item, actionId) : "details";
       countFeature(MODULE_ID, "itemFavorite");
+      tipUsed(MODULE_ID, "itemFavorite");
       game.tooltip.deactivate();
       switch ( mode ) {
         case "drop": return this.#dropItem(item);
@@ -1494,6 +1500,7 @@ export function FolioSheetMixin(Base) {
       game.tooltip.deactivate();
       const ids = toggleFavoriteItem(Array.from(favoriteItemIds(actor)), itemId, id => actor.items.has(id));
       await actor.setFlag(MODULE_ID, FLAGS.favoriteItems, ids);
+      if ( ids.includes(itemId) ) tipUsed(MODULE_ID, "itemFavorite");
     }
 
     /** @this {FolioSheet} */

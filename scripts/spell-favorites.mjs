@@ -5,6 +5,7 @@
 
 import {FLAGS, MODULE_ID, setting} from "./config.mjs";
 import {wantsFolio} from "./sheet-choice.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 const FLAG = FLAGS.spellFavorites;
@@ -266,6 +267,7 @@ export async function castSpellFavorite(actor, favorite, {dialog=true}={}) {
   }
   if ( !(await confirmHostileRestoration(spell, token)) ) return;
   countFeature(MODULE_ID, "spellCast");
+  tipUsed(MODULE_ID, "spellCast");
   try {
     await spell.use({dialog, token: token ?? undefined});
   } catch(err) {

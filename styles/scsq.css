@@ -52,7 +52,7 @@
   --fo-line-faint: rgb(60 40 20 / 7%);
   --fo-text: #2b221b;
   --fo-text-2: #5d4f41;
-  --fo-text-3: #8c7c69;
+  --fo-text-3: #6f604f;
   --fo-title: #5a3416;
   --fo-accent: #a3601f;
   --fo-accent-2: #7d4410;
@@ -4310,8 +4310,10 @@
   backdrop-filter: blur(6px) saturate(1.1);
 }
 
+/* Light parchment over a dark map turns grey: the light theme keeps the sheet at least 88 % opaque, so its dark text stays
+   readable, the map still shows through a little */
 .application.crucible.folio.fo-light.fo-bg-glass:not(.fo-qb) {
-  background: rgb(243 236 224 / var(--fo-glass, 0.3)) !important;
+  background: rgb(243 236 224 / max(var(--fo-glass, 0.3), 0.88)) !important;
 }
 
 .application.folio.fo-bg-glass:not(.fo-qb) {
@@ -4321,7 +4323,7 @@
 }
 
 .application.folio.fo-light.fo-bg-glass:not(.fo-qb) {
-  --fo-bg-2: rgb(235 226 211 / 35%);
-  --fo-head-1: rgb(233 220 198 / 45%);
+  --fo-bg-2: rgb(235 226 211 / 60%);
+  --fo-head-1: rgb(233 220 198 / 70%);
   --fo-head-2: transparent;
 }

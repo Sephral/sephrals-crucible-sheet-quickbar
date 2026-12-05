@@ -5,6 +5,7 @@
  */
 
 import {MODULE_ID, defaultBarPosition, loadUIState, nextInRound, setting} from "./config.mjs";
+import {tipUsed} from "./tips.mjs";
 import {countFeature} from "./usage.mjs";
 
 /**
@@ -125,6 +126,8 @@ async function followCombatant(combat, actor) {
   }
 
   countFeature(MODULE_ID, "combatBarFollow");
+
+  tipUsed(MODULE_ID, "combatBarFollow");
   const wasOpen = sheet.rendered;
   await sheet.showQuickbar({position: loadUIState().combatBar ?? defaultBarPosition(), auto: !wasOpen});
   combatBar = sheet.folioAutoBar ? sheet : null;

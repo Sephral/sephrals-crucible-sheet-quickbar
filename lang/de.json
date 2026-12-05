@@ -1,5 +1,12 @@
 {
   "FOLIO": {
+    "Tips": {
+      "itemFavorite": "Der Stern neben einem Gegenstand macht ihn zum Favoriten. Ein Klick darauf legt ab, zieht, trägt oder benutzt ihn.",
+      "spellCast": "Speichere im Zauberdialog eine Kombination mit dem Stern. Danach wirkst du sie aus dem Zauberbuch mit einem Klick.",
+      "quickbarToggle": "Doppelklick auf die Titelleiste macht das Blatt zur schmalen Schnellleiste, die im Spiel offen bleiben kann.",
+      "keybindingUsed": "Schnellleiste, Zug beenden und die Knöpfe 1 bis 9 lassen sich per Taste steuern. Die Tasten legst du in der Steuerung fest.",
+      "combatBarFollow": "Im Kampf öffnet sich die Schnellleiste des Gegners am Zug von selbst. Ein Doppelklick macht sie zum normalen Blatt."
+    },
     "SheetLabel": "Sheet & Quickbar (kompakter Heldenbogen)",
     "Level": "Stufe",
     "Name": "Name des Helden",

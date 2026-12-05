@@ -1,5 +1,12 @@
 {
   "FOLIO": {
+    "Tips": {
+      "itemFavorite": "The star beside an item makes it a favorite. A click on it then drops, draws, wears or uses the item.",
+      "spellCast": "Save a combination with the star in Crucible's spell dialog, then cast it from the spellbook with one click.",
+      "quickbarToggle": "Double click the title bar to turn the sheet into a slim quickbar that can stay open during play.",
+      "keybindingUsed": "Switching the quickbar, ending your turn and buttons 1 to 9 have keybindings. Assign the keys under Configure Controls.",
+      "combatBarFollow": "In combat the quickbar of the adversary on turn opens by itself. A double click turns it into a normal sheet."
+    },
     "SheetLabel": "Sheet & Quickbar (compact hero sheet)",
     "Level": "Level",
     "Name": "Hero name",

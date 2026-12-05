@@ -7,6 +7,7 @@ import {registerCombatHooks} from "./combat.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTips} from "./tips.mjs";
 import {hideGMSettings, openSettings, registerSettings} from "./settings.mjs";
 import {applyModuleLanguage} from "./language.mjs";
 import {registerKeybindings} from "./keybindings.mjs";
@@ -40,6 +41,13 @@ Hooks.once("init", () => {
   if ( (game.system.id !== "crucible") || legacyActive() ) return;
 
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTips(MODULE_ID, [
+    {key: "itemFavorite", text: "FOLIO.Tips.itemFavorite", show: root => showOnTab(root, "inventory", "[data-action='foItemFavorite']")},
+    {key: "spellCast", text: "FOLIO.Tips.spellCast"},
+    {key: "quickbarToggle", text: "FOLIO.Tips.quickbarToggle", highlight: "[data-action='foQuickbar']"},
+    {key: "keybindingUsed", text: "FOLIO.Tips.keybindingUsed", show: () => openControls()},
+    {key: "combatBarFollow", text: "FOLIO.Tips.combatBarFollow", player: false, available: () => game.settings.get(MODULE_ID, "combatBar")}
+  ]);
   registerSettings();
   registerDebug();
   registerUsage(MODULE_ID, {
@@ -66,6 +74,36 @@ Hooks.once("init", () => {
     saveDebugFile: messageId => saveDebugFile(messageId ?? null, {moduleId: MODULE_ID})
   };
 });
+
+/* -------------------------------------------- */
+
+/**
+ * "Show me" of a tip: switch the open sheet to a tab, then let a control of it pulse.
+ * @param {HTMLElement} root
+ * @param {string} tab
+ * @param {string} selector
+ */
+function showOnTab(root, tab, selector) {
+  const sheet = foundry.applications.instances.get(root.id);
+  if ( !sheet?.changeTab ) return;
+  sheet.changeTab(tab, "sheet");
+  setTimeout(() => {
+    const target = sheet.element?.querySelector(selector);
+    if ( !target ) return;
+    target.scrollIntoView?.({block: "nearest", behavior: "smooth"});
+    target.classList.remove("sephral-tip-pulse");
+    void target.offsetWidth;
+    target.classList.add("sephral-tip-pulse");
+    setTimeout(() => target.classList.remove("sephral-tip-pulse"), 2600);
+  }, 400);
+}
+
+/** "Show me" of the keybinding tip: Foundry's controls window, where the module's keys are listed. */
+function openControls() {
+  const App = foundry.applications.sidebar?.apps?.ControlsConfig;
+  if ( App ) new App().render({force: true});
+  else openSettings();
+}
 
 /* -------------------------------------------- */
 

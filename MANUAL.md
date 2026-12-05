@@ -115,8 +115,12 @@ All options are in Foundry's settings dialog (*Configure Settings*) on the page 
 
 The language is stored per browser, like in every Sephral module. *Follow Foundry* uses Foundry's language, including community translations. A fixed choice switches the module's own texts only, Crucible keeps Foundry's language. Personal options apply per user on every device, world options apply to everyone.
 
-* **Background:** *Transparent* (default, opacity 0.3: the map shows through, blurred), *Solid*, *Crucible* (texture and arena motif of the standard Crucible sheet), *Ember codex* (only with the Ember module). Every variant exists in the dark and the light theme. The quickbar keeps its own background.
+* **Background:** *Transparent* (default, opacity 0.3: the map shows through, blurred. The light theme stays at least 88 % opaque, so its dark text stays readable), *Solid*, *Crucible* (texture and arena motif of the standard Crucible sheet), *Ember codex* (only with the Ember module). Every variant exists in the dark and the light theme. The quickbar keeps its own background.
 * **Compact mode** (default: on) makes type, icons and spacing smaller in the sheet and the quickbar. New sheets open a little smaller, open windows switch immediately.
+
+## Tips
+
+`Show tips (Did you know?)` shows one short tip at the top of the sheet about a feature this browser has not used yet in this world, for example the star for favorite items or the keybindings. `Show me` points at the control or opens the place, the arrow shows the next tip, the cross hides a tip for good, `No tips` switches the line off. It is a personal setting, on by default. The state stays in the browser and nothing is sent anywhere.
 
 ## Usage statistics
 
