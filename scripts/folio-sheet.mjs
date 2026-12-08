@@ -20,6 +20,7 @@ import {
 } from "./spell-favorites.mjs";
 import {countFeature, markUsed} from "./usage.mjs";
 import {renderTip, tipUsed} from "./tips.mjs";
+import {loadAttunementTip} from "./attunement-tip.mjs";
 
 export {MODULE_ID};
 
@@ -506,6 +507,35 @@ export function FolioSheetMixin(Base) {
         this.#costSource = null;
         this.#previewCost("");
       });
+
+      // An attunement row reads what each of its ranks grants when the pointer first reaches it
+      this.element.addEventListener("pointerover", event => {
+        const row = event.target.closest?.("li.fo-attune[data-identifier]");
+        if ( row && !row.dataset.tipState ) this.#loadAttunementTip(row);
+      });
+    }
+
+    /**
+     * Put the rank texts of an attunement into the tooltip of its row. A tooltip already showing is refreshed.
+     * @param {HTMLLIElement} row
+     */
+    async #loadAttunementTip(row) {
+      row.dataset.tipState = "loading";
+      const html = await loadAttunementTip({
+        identifier: row.dataset.identifier,
+        name: row.getAttribute("aria-label") ?? "",
+        rank: Number(row.dataset.rank) || 0,
+        active: row.classList.contains("active"),
+        color: row.style.getPropertyValue("--c").trim(),
+        end: Number(row.dataset.end) || 0
+      }).catch(err => {
+        console.warn(`${MODULE_ID} | attunement tooltip`, err);
+        return null;
+      });
+      row.dataset.tipState = html ? "ready" : "none";
+      if ( !html || !row.isConnected ) return;
+      row.dataset.tooltipHtml = html;
+      if ( game.tooltip.element === row ) game.tooltip.activate(row);
     }
 
     /**

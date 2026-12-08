@@ -2463,6 +2463,89 @@
   color: var(--fo-text-3);
 }
 
+/* Tooltip of an attunement row: what each rank grants. It lives outside the sheet, so these rules are not scoped to
+   .folio; the sun button and the numbers of the row keep their own plain tooltips. */
+#tooltip:has(> .fo-at),
+.locked-tooltip:has(> .fo-at) {
+  max-width: 400px;
+  padding: 8px 12px 9px;
+  text-align: left;
+}
+
+.fo-at {
+  --c: #d39a5c;
+  --c-text: color-mix(in srgb, var(--c) 35%, #fff);
+}
+
+.fo-at .fo-at-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+}
+
+.fo-at .fo-at-head strong {
+  font-size: 15px;
+  color: var(--c-text);
+  white-space: nowrap;
+}
+
+.fo-at .fo-at-head span {
+  font-size: 12px;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.fo-at .fo-at-ranks {
+  display: grid;
+  gap: 6px;
+  margin: 7px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fo-at .fo-at-ranks li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.fo-at .fo-at-ranks li > b {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 1px solid color-mix(in srgb, var(--c) 70%, #fff);
+  border-radius: 50%;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--c-text);
+}
+
+.fo-at .fo-at-ranks li.reached > b {
+  background: var(--c);
+  color: #fff;
+  text-shadow: 0 0 2px #000, 0 0 2px #000;
+}
+
+.fo-at .fo-at-ranks li strong { color: var(--c-text); }
+.fo-at .fo-at-ranks li.locked > span { opacity: 0.68; }
+
+.fo-at .fo-at-note {
+  margin: 7px 0 0;
+  font-size: 12px;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.fo-at > .fo-at-head:last-child { padding-bottom: 0; border-bottom: none; }
+
 /* --------------------------------------------------------------------------
    Biography
    -------------------------------------------------------------------------- */

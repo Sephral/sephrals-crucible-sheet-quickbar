@@ -60,6 +60,11 @@
     "Conditions": "Conditions",
     "Active": "Active",
     "MakeActive": "Make active attunement",
+    "ATTUNE": {
+      "Inactive": "Not active",
+      "OnlyActive": "Only the active attunement grants these benefits.",
+      "NotYet": "Rank 1 at {points} points."
+    },
     "TABS": {
       "play": "Play",
       "inventory": "Inventory",
@@ -313,6 +318,7 @@
       "SpellDialogHook": "Spell dialog patch not active (fallback through the render hook)",
       "SpellAction": "CrucibleSpellAction not found, the spellbook cannot cast",
       "Attunement": "Ember is active, but no Attunement tab was found",
+      "AttunementTalents": "Ember is active, but its attunement talents were not found, so the attunement tooltips show no ranks",
       "SystemConfig": "SYSTEM.{key} is missing",
       "Version": "{id} {current} (tested {tested})",
       "Sample": "Adversaries: random sample of {tested} out of {total}."

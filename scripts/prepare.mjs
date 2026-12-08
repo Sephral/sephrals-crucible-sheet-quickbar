@@ -12,6 +12,7 @@ import {
 import {
   buildSpell, getSpellFavorites, missingComponents, normalizeSpellId, parseSpellId, resolveActorToken, spellKey
 } from "./spell-favorites.mjs";
+import {attunementTipHtml, tipLabels} from "./attunement-tip.mjs";
 
 /**
  * @typedef FolioScope
@@ -1369,11 +1370,17 @@ export async function prepareEffects(scope, context) {
  */
 export function prepareAttunements(context) {
   if ( !context.attunements ) return null;
-  const rows = Object.entries(context.attunements).map(([id, a]) => ({
-    id, label: a.label, name: a.name, icon: a.icon, rank: a.rank, current: a.current, end: a.end,
-    widthPct: a.widthPct, active: a.active, canActivate: a.canActivate, canDecrease: a.canDecrease,
-    color: cssColor(a.color), background: cssColor(a.backgroundColor), border: cssColor(a.borderColor)
-  }));
+  const labels = tipLabels();
+  const rows = Object.entries(context.attunements).map(([id, a]) => {
+    const row = {
+      id, identifier: a.identifier, label: a.label, name: a.name, icon: a.icon, rank: a.rank, current: a.current,
+      end: a.end, widthPct: a.widthPct, active: a.active, canActivate: a.canActivate, canDecrease: a.canDecrease,
+      color: cssColor(a.color), background: cssColor(a.backgroundColor), border: cssColor(a.borderColor)
+    };
+    // The rank texts are added on hover (attunement-tip.mjs), until then the tooltip names rank and state
+    row.tip = attunementTipHtml({name: row.name ?? row.label, rank: row.rank, active: row.active, color: row.color, end: row.end}, labels);
+    return row;
+  });
   rows.sort((a, b) => (b.active - a.active) || (b.current - a.current) || a.label.localeCompare(b.label));
   return {rows, canModify: !!context.canModifyAttunement};
 }

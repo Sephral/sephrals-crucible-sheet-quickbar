@@ -4,6 +4,8 @@
         <ol class="fo-attune-list">
             {{#each folio.attunements.rows as |a|}}
             <li class="fo-attune attunement{{#if a.active}} active{{/if}}" data-attunement="{{a.id}}"
+                data-identifier="{{a.identifier}}" data-rank="{{a.rank}}" data-end="{{a.end}}"
+                aria-label="{{a.name}}" data-tooltip="" data-tooltip-html="{{a.tip}}"
                 style="--c: {{a.color}}; --bg: {{a.background}}; --bd: {{a.border}};">
                 <img src="{{a.icon}}" alt="" inert>
                 <div class="fo-attune-text">

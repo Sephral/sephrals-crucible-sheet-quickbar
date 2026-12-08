@@ -97,6 +97,12 @@ function checkIntegrations() {
   if ( game.modules.get("ember")?.active && !HeroSheet?.PARTS?.attunement ) {
     problems.push(_loc("FOLIO.SELFTEST.Attunement"));
   }
+  // The attunement tooltips read the rank texts from the talents in Ember's character options pack
+  const emberConst = globalThis.ember?.CONST;
+  if ( game.modules.get("ember")?.active && HeroSheet?.PARTS?.attunement
+    && (!game.packs.get(emberConst?.CHARACTER_OPTIONS_PACK) || !Object.keys(emberConst?.ATTUNEMENT_TALENT_IDENTIFIERS ?? {}).length) ) {
+    problems.push(_loc("FOLIO.SELFTEST.AttunementTalents"));
+  }
   for ( const key of ["RESOURCES", "DEFENSES", "ABILITIES", "PROFICIENCY", "SKILLS", "DAMAGE_TYPES", "SPELL"] ) {
     if ( !SYSTEM?.[key] ) problems.push(_loc("FOLIO.SELFTEST.SystemConfig", {key}));
   }

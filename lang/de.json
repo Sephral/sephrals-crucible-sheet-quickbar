@@ -60,6 +60,11 @@
     "Conditions": "Zustände",
     "Active": "Aktiv",
     "MakeActive": "Als aktive Einstimmung festlegen",
+    "ATTUNE": {
+      "Inactive": "Nicht aktiv",
+      "OnlyActive": "Diese Vorteile gibt nur die aktive Einstimmung.",
+      "NotYet": "Rang 1 ab {points} Punkten."
+    },
     "TABS": {
       "play": "Spiel",
       "inventory": "Inventar",
@@ -313,6 +318,7 @@
       "SpellDialogHook": "Zauberdialog-Eingriff nicht aktiv (Fallback über Render-Hook)",
       "SpellAction": "CrucibleSpellAction nicht gefunden, das Zauberbuch kann nicht wirken",
       "Attunement": "Ember aktiv, aber kein Einstimmungs-Tab gefunden",
+      "AttunementTalents": "Ember aktiv, aber die Talente der Einstimmungen fehlen, daher zeigen die Tooltips der Einstimmungen keine Ränge",
       "SystemConfig": "SYSTEM.{key} fehlt",
       "Version": "{id} {current} (getestet {tested})",
       "Sample": "Gegner: zufällige Auswahl von {tested} aus {total}."
