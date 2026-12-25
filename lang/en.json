@@ -1,5 +1,10 @@
 {
   "FOLIO": {
+    "Menu": {
+      "quickbar": "Quickbar",
+      "select": "Select a token first, then the quickbar opens for it.",
+      "otherSheet": "{name} does not use Sheet & Quickbar. You can switch it on in the ⋮ menu of the sheet."
+    },
     "Tips": {
       "itemFavorite": "The star beside an item makes it a favorite. A click on it then drops, draws, wears or uses the item.",
       "spellCast": "Save a combination with the star in Crucible's spell dialog, then cast it from the spellbook with one click.",

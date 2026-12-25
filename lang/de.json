@@ -1,5 +1,10 @@
 {
   "FOLIO": {
+    "Menu": {
+      "quickbar": "Kompaktleiste",
+      "select": "Wähle zuerst einen Token aus, dann öffnet sich seine Kompaktleiste.",
+      "otherSheet": "{name} verwendet Sheet & Quickbar nicht. Einschalten kannst du es im ⋮-Menü des Bogens."
+    },
     "Tips": {
       "itemFavorite": "Der Stern neben einem Gegenstand macht ihn zum Favoriten. Ein Klick darauf legt ab, zieht, trägt oder benutzt ihn.",
       "spellCast": "Speichere im Zauberdialog eine Kombination mit dem Stern. Danach wirkst du sie aus dem Zauberbuch mit einem Klick.",

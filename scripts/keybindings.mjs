@@ -48,6 +48,21 @@ function onToggleQuickbar() {
 }
 
 /**
+ * Open the quickbar of the active actor from the menu "Module tools", or bring it to the front.
+ * @returns {Promise<void>}
+ */
+export async function openQuickbar() {
+  const actor = activeActor();
+  const sheet = folioSheet(actor);
+  if ( !sheet ) {
+    ui.notifications.info(actor ? _loc("FOLIO.Menu.otherSheet", {name: actor.name}) : _loc("FOLIO.Menu.select"));
+    return;
+  }
+  if ( sheet.rendered && !sheet.isQuickbar ) await sheet.toggleQuickbar(true);
+  await sheet.showQuickbar();
+}
+
+/**
  * End the current turn if it belongs to this user (the GM may end any turn).
  * @returns {boolean}   Was the key handled?
  */

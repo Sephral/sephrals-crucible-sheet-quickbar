@@ -7,10 +7,11 @@ import {registerCombatHooks} from "./combat.mjs";
 import {registerDebug} from "./debug.mjs";
 import {saveDebugFile} from "./debug-file.mjs";
 import {registerHubModule} from "./hub.mjs";
+import {registerTools} from "./menu.mjs";
 import {registerTips} from "./tips.mjs";
 import {hideGMSettings, openSettings, registerSettings} from "./settings.mjs";
 import {applyModuleLanguage} from "./language.mjs";
-import {registerKeybindings} from "./keybindings.mjs";
+import {openQuickbar, registerKeybindings} from "./keybindings.mjs";
 import {askWorldDefault, folioInUse, registerFolioSheets} from "./sheet-choice.mjs";
 import {registerUsage} from "./usage.mjs";
 
@@ -41,6 +42,7 @@ Hooks.once("init", () => {
   if ( (game.system.id !== "crucible") || legacyActive() ) return;
 
   registerHubModule({moduleId: MODULE_ID, tested: TESTED_VERSIONS});
+  registerTools(MODULE_ID, {tools: [{id: "quickbar", title: "FOLIO.Menu.quickbar", icon: "fa-solid fa-khanda", category: "adventure", order: 30, open: () => openQuickbar()}]});
   registerTips(MODULE_ID, [
     {key: "itemFavorite", text: "FOLIO.Tips.itemFavorite", show: root => showOnTab(root, "inventory", "[data-action='foItemFavorite']")},
     {key: "spellCast", text: "FOLIO.Tips.spellCast"},
